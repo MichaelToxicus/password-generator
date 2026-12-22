@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор паролей</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: #16213e;
+            border-radius: 16px;
+            padding: 35px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 28px;
+            font-size: 24px;
+            background: linear-gradient(135deg, #e94560, #0f3460);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .setting-group label {
+            font-size: 13px;
+            color: #aaa;
+            font-weight: 500;
+        }
+        .setting-group input[type="number"] {
+            padding: 10px 14px;
+            border: 1px solid #2a2a5e;
+            border-radius: 8px;
+            background: #0f3460;
+            color: #fff;
+            font-size: 15px;
+            width: 100%;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .setting-group input[type="number"]:focus {
+            border-color: #e94560;
+        }
+        .setting-group input[type="number"]::-webkit-inner-spin-button {
+            opacity: 1;
+        }
+        .checkboxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 18px;
+            background: #0f3460;
+            border-radius: 10px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #e94560;
+            cursor: pointer;
+        }
+        .checkbox-item input[type="text"] {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #2a2a5e;
+            border-radius: 6px;
+            background: #1a1a3e;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+        }
+        .checkbox-item input[type="text"]:focus {
+            border-color: #e94560;
+        }
+        .checkbox-item.disabled {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .controls button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-generate {
+            background: #e94560;
+            color: #fff;
+        }
+        .btn-generate:hover { background: #d63851; transform: translateY(-1px); }
+        .btn-copy-all {
+            background: #0f3460;
+            color: #fff;
+        }
+        .btn-copy-all:hover { background: #1a4a8a; transform: translateY(-1px); }
+        .btn-clear {
+            background: #533483;
+            color: #fff;
+        }
+        .btn-clear:hover { background: #6a44a8; transform: translateY(-1px); }
+        .passwords-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #888;
+        }
+        .passwords-container {
+            background: #0f3460;
+            border-radius: 12px;
+            padding: 4px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .password-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 15px;
+            transition: background 0.15s;
+        }
+        .password-row:hover {
+            background: #1a4a8a;
+        }
+        .password-row .pwd-text {
+            user-select: all;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+        }
+        .password-row .pwd-copy {
+            background: none;
+            border: 1px solid #2a5a8a;
+            color: #aaa;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .password-row .pwd-copy:hover {
+            background: #e94560;
+            border-color: #e94560;
+            color: #fff;
+        }
+        .password-row .pwd-copy.copied {
+            background: #27ae60;
+            border-color: #27ae60;
+            color: #fff;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #555;
+            font-size: 14px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #27ae60;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .error-text {
+            color: #e94560;
+            font-size: 12px;
+            margin-top: 4px;
+            min-height: 18px;
+        }
+        @media (max-width: 600px) {
+            .settings-grid { grid-template-columns: 1fr; }
+            .checkboxes { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Генератор паролей</h1>
+
+        <div class="settings-grid">
+            <div class="setting-group">
+                <label for="pwdLength">Длина пароля (4–40):</label>
+                <input type="number" id="pwdLength" min="4" max="40" value="10">
+            </div>
+            <div class="setting-group">
+                <label for="pwdCount">Количество паролей (1–200):</label>
+                <input type="number" id="pwdCount" min="1" max="200" value="10">
+            </div>
+        </div>
+
+        <div class="checkboxes" id="charTypes">
+            <label class="checkbox-item">
+                <input type="checkbox" id="chkUpper" checked>
+                <span>Прописные (A–Z)</span>
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="chkLower" checked>
+                <span>Строчные (a–z)</span>
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="chkDigits" checked>
+                <span>Цифры (0–9)</span>
+            </label>
+            <label class="checkbox-item" id="specialGroup">
+                <input type="checkbox" id="chkSpecial" checked>
+                <span>Спецсимволы:</span>
+                <input type="text" id="specialChars" value="!@#$%^&*()_+-=[]{}|;:,.<>?~" maxlength="60">
+            </label>
+        </div>
+
+        <div class="error-text" id="errorMsg"></div>
+
+        <div class="controls">
+            <button class="btn-generate" onclick="generatePasswords()">🔄 Сгенерировать</button>
+            <button class="btn-copy-all" onclick="copyAllToClipboard()">📋 Копировать все</button>
+            <button class="btn-clear" onclick="clearPasswords()">🗑️ Очистить</button>
+        </div>
+
+        <div class="passwords-header">
+            <span id="passwordsCount">Пароли: 0</span>
+            <span>Нажмите на пароль для выделения · ☝️ для копирования</span>
+        </div>
+        <div class="passwords-container" id="passwordList"></div>
+    </div>
+
+    <div class="toast" id="toast">Скопировано в буфер обмена!</div>
+
+    <script>
+        function getRandomInt(min, max) {
+            const array = new Uint32Array(1);
+            crypto.getRandomValues(array);
+            return min + (array[0] % (max - min + 1));
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = getRandomInt(0, i);
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getSelectedCharset() {
+            let chars = '';
+            const errors = [];
+
+            const useUpper = document.getElementById('chkUpper').checked;
+            const useLower = document.getElementById('chkLower').checked;
+            const useDigits = document.getElementById('chkDigits').checked;
+            const useSpecial = document.getElementById('chkSpecial').checked;
+
+            if (useUpper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (useLower) chars += 'abcdefghijklmnopqrstuvwxyz';
+            if (useDigits) chars += '0123456789';
+            if (useSpecial) {
+                const special = document.getElementById('specialChars').value;
+                if (special.trim()) {
+                    chars += special;
+                } else {
+                    errors.push('Укажите хотя бы один спецсимвол');
+                }
+            }
+
+            if (!chars) {
+                errors.push('Выберите хотя бы один тип символов');
+            }
+
+            return { chars, errors };
+        }
+
+        function generatePassword(length, charset) {
+            // Гарантируем хотя бы один символ каждого выбранного типа
+            const guaranteed = [];
+            const useUpper = document.getElementById('chkUpper').checked;
+            const useLower = document.getElementById('chkLower').checked;
+            const useDigits = document.getElementById('chkDigits').checked;
+            const useSpecial = document.getElementById('chkSpecial').checked;
+
+            if (useUpper) guaranteed.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ'[getRandomInt(0, 25)]);
+            if (useLower) guaranteed.push('abcdefghijklmnopqrstuvwxyz'[getRandomInt(0, 25)]);
+            if (useDigits) guaranteed.push('0123456789'[getRandomInt(0, 9)]);
+            if (useSpecial) {
+                const special = document.getElementById('specialChars').value;
+                if (special) guaranteed.push(special[getRandomInt(0, special.length - 1)]);
+            }
+
+            // Если длина меньше количества гарантированных, обрезаем
+            const finalLength = Math.max(length, guaranteed.length);
+
+            // Заполняем оставшиеся символы
+            const password = [...guaranteed];
+            for (let i = password.length; i < finalLength; i++) {
+                password.push(charset[getRandomInt(0, charset.length - 1)]);
+            }
+
+            // Перемешиваем
+            shuffleArray(password);
+            return password.join('').slice(0, length);
+        }
+
+        function generatePasswords() {
+            const errorEl = document.getElementById('errorMsg');
+            errorEl.textContent = '';
+
+            const length = parseInt(document.getElementById('pwdLength').value) || 10;
+            const count = parseInt(document.getElementById('pwdCount').value) || 10;
+
+            // Валидация
+            if (length < 4 || length > 40) {
+                errorEl.textContent = 'Длина пароля должна быть от 4 до 40 символов.';
+                return;
+            }
+            if (count < 1 || count > 200) {
+                errorEl.textContent = 'Количество паролей должно быть от 1 до 200.';
+                return;
+            }
+
+            const { chars, errors } = getSelectedCharset();
+            if (errors.length > 0) {
+                errorEl.textContent = errors.join('. ');
+                return;
+            }
+
+            // Проверяем, что charset содержит уникальные символы для гарантии
+            const uniqueChars = [...new Set(chars)].join('');
+            if (uniqueChars === '') {
+                errorEl.textContent = 'Набор символов пуст.';
+                return;
+            }
+
+            const listEl = document.getElementById('passwordList');
+            const countEl = document.getElementById('passwordsCount');
+            listEl.innerHTML = '';
+
+            const passwords = [];
+            for (let i = 0; i < count; i++) {
+                passwords.push(generatePassword(length, uniqueChars));
+            }
+
+            passwords.forEach((pwd, idx) => {
+                const row = document.createElement('div');
+                row.className = 'password-row';
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'pwd-text';
+                textSpan.textContent = `${String(idx + 1).padStart(count >= 100 ? 3 : 2, '0')}. ${pwd}`;
+
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'pwd-copy';
+                copyBtn.textContent = 'Копировать';
+                copyBtn.dataset.password = pwd;
+
+                copyBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const pwd = this.dataset.password;
+                    navigator.clipboard.writeText(pwd).then(() => {
+                        this.textContent = '✓ Скопировано';
+                        this.classList.add('copied');
+                        setTimeout(() => {
+                            this.textContent = 'Копировать';
+                            this.classList.remove('copied');
+                        }, 1500);
+                    });
+                });
+
+                row.appendChild(textSpan);
+                row.appendChild(copyBtn);
+                listEl.appendChild(row);
+            });
+
+            countEl.textContent = `Пароли: ${passwords.length}`;
+        }
+
+        function copyAllToClipboard() {
+            const rows = document.querySelectorAll('#passwordList .password-row');
+            if (rows.length === 0) {
+                showToast('Нет паролей для копирования');
+                return;
+            }
+
+            const texts = Array.from(rows).map(row => {
+                const text = row.querySelector('.pwd-text').textContent;
+                // Убираем нумерацию для копирования
+                return text.replace(/^\d+[\.\)]\s*/, '');
+            });
+
+            const fullText = texts.join('\n');
+
+            navigator.clipboard.writeText(fullText).then(() => {
+                showToast('Все пароли скопированы в буфер обмена!');
+            }).catch(() => {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = fullText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Все пароли скопированы в буфер обмена!');
+            });
+        }
+
+        function clearPasswords() {
+            document.getElementById('passwordList').innerHTML = '';
+            document.getElementById('passwordsCount').textContent = 'Пароли: 0';
+            document.getElementById('errorMsg').textContent = '';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Автогенерация при загрузке
+        generatePasswords();
+    </script>
+</body>
+</html>
