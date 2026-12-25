@@ -273,7 +273,7 @@
         </div>
 
         <div class="passwords-header">
-            <span id="passwordsCount">Пароли: 0</span>
+            <span id="passwordsCount">Пароли: 0</span> <span id="entropyInfo"></span>
             <span>Нажмите на пароль для выделения · ☝️ для копирования</span>
         </div>
         <div class="passwords-container" id="passwordList"></div>
@@ -475,6 +475,19 @@
 
         // Автогенерация при загрузке
         generatePasswords();
+		function updateEntropyInfo() {
+			const { chars } = getSelectedCharset();          // переиспользуем твою сборку алфавита
+			const n = new Set(chars).size;                   // уникальные символы — честный N
+			const len = parseInt(document.getElementById('pwdLength').value, 10);
+			const el = document.getElementById('entropyInfo');
+			if (!n || !len) { el.textContent = ''; return; } // пустой алфавит/длина — нечего считать
+			el.textContent = `Энтропия: ≈${Math.round(len * Math.log2(n))} бит/пароль`; // H = L·log2(N)
+		}
+		['pwdLength','specialChars'].forEach(id =>
+			document.getElementById(id).addEventListener('input', updateEntropyInfo));
+		['chkUpper','chkLower','chkDigits','chkSpecial'].forEach(id =>
+			document.getElementById(id).addEventListener('change', updateEntropyInfo));
+		updateEntropyInfo();                                 // показать сразу при загрузке
     </script>
 </body>
 </html>
