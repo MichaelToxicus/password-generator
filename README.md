@@ -17,6 +17,9 @@ Open `index.html` in any modern browser. No server required.
 `H = L × log2(N)` bits per password, where `L` is length and `N` is the size of the
 **deduplicated** charset. The estimate assumes uniform, independent character
 selection; uniformity is ensured by rejection sampling (see below).
+Note: the generator guarantees at least one character from each selected class
+and shuffles positions. This policy constraint makes the displayed value an
+upper-bound estimate; actual entropy is marginally lower.
 
 ## Why Web Crypto instead of Math.random
 `Math.random` (V8: xorshift128+) is a fast PRNG whose internal state can be
