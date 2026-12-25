@@ -340,7 +340,7 @@
             if (useLower) guaranteed.push('abcdefghijklmnopqrstuvwxyz'[getRandomInt(0, 25)]);
             if (useDigits) guaranteed.push('0123456789'[getRandomInt(0, 9)]);
             if (useSpecial) {
-                const special = document.getElementById('specialChars').value;
+                const special = [...new Set(document.getElementById('specialChars').value)].join('');
                 if (special) guaranteed.push(special[getRandomInt(0, special.length - 1)]);
             }
 
